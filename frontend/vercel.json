@@ -1,12 +1,14 @@
+cd "C:\Users\Admin\Desktop\final year porject"; @'
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://final-year-ecommerce-backend.onrender.com/api/$1"
+      "source": "/api/:path*",
+      "destination": "https://final-year-ecommerce-backend.onrender.com/api/:path*"
     },
     {
-      "source": "/uploads/(.*)",
-      "destination": "https://final-year-ecommerce-backend.onrender.com/uploads/$1"
+      "source": "/uploads/:path*",
+      "destination": "https://final-year-ecommerce-backend.onrender.com/uploads/:path*"
     },
     {
       "source": "/(.*)",
@@ -14,3 +16,4 @@
     }
   ]
 }
+'@ | Set-Content ".\frontend\vercel.json" -Encoding utf8; node -e "JSON.parse(require('fs').readFileSync('frontend/vercel.json','utf8').replace(/^\uFEFF/,'')); console.log('JSON VALID')"
