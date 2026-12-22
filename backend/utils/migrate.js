@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const pool = require('../config/db');
 const { CATEGORY_DOMAIN, PROJECT_DOMAIN_ASSIGNMENTS } = require('./domains');
 const { syncAllProjectRatings } = require('./reviewRating');
@@ -421,7 +423,52 @@ const seedExactContactSettings = async () => {
   `);
 };
 
+const bootstrapBaseSchema = async () => {
+  // Fresh-database bootstrap only. If the core users table already exists, we
+  // never replay the seed SQL (it contains INSERTs) to avoid duplicates.
+  const [usersTable] = await pool.execute(
+    `SELECT TABLE_NAME FROM information_schema.TABLES
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'`
+  );
+  if (usersTable.length > 0) return { bootstrapped: false };
+
+  const candidates = [
+    path.resolve(__dirname, '../../database/database_tidb.sql'),
+    path.resolve(__dirname, '../../database/database.sql'),
+  ];
+  const schemaPath = candidates.find((p) => fs.existsSync(p));
+  if (!schemaPath) {
+    console.warn('Base schema SQL file not found; skipping bootstrap.');
+    return { bootstrapped: false, reason: 'schema_not_found' };
+  }
+
+  let sql = fs.readFileSync(schemaPath, 'utf8');
+  sql = sql.replace(/^\uFEFF/, '');
+
+  // Skip DB creation/selection and transaction wrappers; deployment DB is selected by DB_NAME.
+  const blocks = sql
+    .split(/;\s*[\r\n]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .filter((s) => !/^CREATE\s+DATABASE/i.test(s))
+    .filter((s) => !/^USE\s+/i.test(s))
+    .filter((s) => !/^SET\s+/i.test(s))
+    .filter((s) => !/^START\s+TRANSACTION/i.test(s))
+    .filter((s) => !/^COMMIT/i.test(s))
+    .filter((s) => !/^ROLLBACK/i.test(s));
+
+  for (const stmt of blocks) {
+    const statement = stmt.endsWith(';') ? stmt : `${stmt};`;
+    const safeStmt = statement.replace(/CREATE\s+TABLE\s+(?!IF\s+NOT\s+EXISTS)/i, 'CREATE TABLE IF NOT EXISTS ');
+    await pool.query(safeStmt);
+  }
+
+  console.log(`Bootstrapped base schema from ${path.basename(schemaPath)} (${blocks.length} statements).`);
+  return { bootstrapped: true, statements: blocks.length };
+};
+
 const runMigrations = async () => {
+  await bootstrapBaseSchema();
   await ensureColumn('projects', 'image_url', 'VARCHAR(255) DEFAULT NULL AFTER base_paper_url');
   await ensureColumn('projects', 'domain_slug', 'VARCHAR(64) DEFAULT NULL AFTER category_id');
   await ensureIndex('projects', 'idx_projects_domain', 'domain_slug');

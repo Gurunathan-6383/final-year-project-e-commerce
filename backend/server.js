@@ -14,12 +14,44 @@ const app = express();
 app.set('etag', false);
 
 const { runMigrations } = require('./utils/migrate');
+const { testConnection, dbConfig } = require('./config/db');
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// CORS: allow configured frontend origins plus local development.
+const configuredOrigins = (process.env.CORS_ORIGIN || process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const defaultDevOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+];
+
+const allowedOrigins = new Set([...configuredOrigins, ...defaultDevOrigins]);
+const allowAllOrigins = configuredOrigins.length === 0;
+
 app.use(cors({
-  origin: '*', // Allow local frontend during development
-  credentials: true
+  origin: (origin, callback) => {
+    // Allow server-to-server / curl / health checks with no Origin header.
+    if (!origin) return callback(null, true);
+
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowAllOrigins) return callback(null, true);
+    if (allowedOrigins.has(normalized)) return callback(null, true);
+
+    // Allow Vercel preview deployments for this project when a base origin is configured.
+    const isVercelPreview = /\.vercel\.app$/i.test(normalized)
+      && configuredOrigins.some((allowed) => /\.vercel\.app$/i.test(allowed) || allowed.includes('vercel.app'));
+    if (isVercelPreview) return callback(null, true);
+
+    return callback(new Error(`CORS origin not allowed: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 app.use(morgan('dev'));
 app.use(express.json());
@@ -53,14 +85,28 @@ app.use('/api/enquiries', require('./routes/enquiryRoutes'));
 app.use('/api/settings', require('./routes/settingRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'online',
+// Health check endpoint - verifies real DB connectivity and reports actual config.
+app.get('/api/health', async (req, res) => {
+  const health = {
+    status: 'ok',
     timestamp: new Date().toISOString(),
-    service: 'S3-PRZ Research & Publications Core API Server',
-    database: 's3_technologies'
-  });
+    service: 'Final Year E-Commerce API',
+    database: {
+      configured: dbConfig.dbName,
+      connected: false,
+    },
+  };
+
+  try {
+    await testConnection();
+    health.database.connected = true;
+    return res.status(200).json(health);
+  } catch (error) {
+    health.status = 'degraded';
+    health.database.connected = false;
+    health.database.error = error.message;
+    return res.status(503).json(health);
+  }
 });
 
 // Global 404 handler for unmatched API routes
@@ -74,20 +120,22 @@ app.use((req, res, next) => {
 // Centralized error handler
 app.use((err, req, res, next) => {
   console.error('Unhandled Application Error:', err);
-  res.status(err.status || 500).json({
+  const status = err.status || (String(err.message || '').startsWith('CORS origin not allowed') ? 403 : 500);
+  res.status(status).json({
     success: false,
     message: err.message || 'Internal Server Error'
   });
 });
 
 runMigrations()
-  .catch((error) => console.error('⚠️ Database migration warning:', error.message))
+  .catch((error) => console.error('Database migration warning:', error.message))
   .finally(() => {
     app.listen(PORT, () => {
-      console.log(`=======================================================`);
-      console.log(`🚀 S3-PRZ Research & Publications API running on port ${PORT}`);
-      console.log(`🌐 Base URL: http://localhost:${PORT}/api`);
-      console.log(`📂 Uploads directory served from: http://localhost:${PORT}/uploads`);
-      console.log(`=======================================================`);
+      console.log('=======================================================');
+      console.log(`Final Year E-Commerce API running on port ${PORT}`);
+      console.log(`Base URL: http://localhost:${PORT}/api`);
+      console.log(`Uploads directory: http://localhost:${PORT}/uploads`);
+      console.log(`Configured database: ${dbConfig.dbName}`);
+      console.log('=======================================================');
     });
   });

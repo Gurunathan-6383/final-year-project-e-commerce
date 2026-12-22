@@ -1,6 +1,6 @@
 const pool = require('../config/db');
 
-// @desc    Submit S3 Academy Training Enquiry
+// @desc    Submit Training Enquiry
 // @route   POST /api/enquiries/training
 // @access  Public
 exports.submitTrainingEnquiry = async (req, res) => {
@@ -28,7 +28,7 @@ exports.submitTrainingEnquiry = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Thank you for your enquiry! Our S3 Academy counselor will call you within 24 hours to guide you.',
+      message: 'Thank you for your enquiry! Our team will contact you within 24 hours to guide you.',
       enquiryId: result.insertId
     });
   } catch (error) {

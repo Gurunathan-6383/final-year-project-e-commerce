@@ -1,11 +1,11 @@
--- ===================================================================
+﻿-- ===================================================================
 -- S3 TECHNOLOGIES - COMPLETE DATABASE SCHEMA & SEED DATA
--- Database Name: s3_technologies
+-- Database Name: final_year_ecommerce
 -- Designed for: XAMPP MySQL Server / phpMyAdmin
 -- ===================================================================
 
-CREATE DATABASE IF NOT EXISTS `s3_technologies` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `s3_technologies`;
+CREATE DATABASE IF NOT EXISTS `final_year_ecommerce` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `final_year_ecommerce`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -542,20 +542,20 @@ INSERT INTO `site_settings` (`setting_key`, `setting_value`, `setting_group`, `d
 ('google_map_embed', 'https://www.google.com/maps?q=Simmakkal%2C%20Madurai%2C%20Tamil%20Nadu&output=embed', 'contact', 'Google Maps iframe embed URL'),
 ('hero_badge', 'Empowering 5000+ Engineering Graduates Across India', 'home', 'Pill text above hero heading'),
 ('announcement_enabled', '1', 'announcement', 'Show or hide the public scrolling announcement bar'),
-('announcement_text', '🚀 IEEE Projects 2026–2027 • Final Year Projects • Research & Publications • Guided Execution Support', 'announcement', 'Message displayed in the public scrolling announcement bar'),
+('announcement_text', 'ðŸš€ IEEE Projects 2026â€“2027 â€¢ Final Year Projects â€¢ Research & Publications â€¢ Guided Execution Support', 'announcement', 'Message displayed in the public scrolling announcement bar'),
 ('announcement_background', '#0f172a', 'announcement', 'Background colour of the announcement bar'),
 ('announcement_text_color', '#f8fafc', 'announcement', 'Text colour of the announcement bar'),
 ('announcement_font_size', '12', 'announcement', 'Announcement text size in pixels'),
 ('announcement_speed', '35', 'announcement', 'Seconds taken for one complete scroll (lower is faster)'),
 ('announcement_direction', 'ltr', 'announcement', 'Scroll direction: ltr or rtl'),
-('invoice_company_name', 'S3PRZ – Research & Publications', 'invoice', 'Company name printed on invoices'),
+('invoice_company_name', 'S3PRZ â€“ Research & Publications', 'invoice', 'Company name printed on invoices'),
 ('invoice_company_logo', '/brand/s3prz-logo.png', 'invoice', 'Company logo path used on invoices'),
 ('invoice_company_website', 's3przresearch.com', 'invoice', 'Official website shown on invoices'),
 ('invoice_company_email', 'info@s3przresearch.com', 'invoice', 'Official email shown on invoices'),
 ('invoice_company_phone', '97893-39435', 'invoice', 'Official phone number shown on invoices'),
 ('invoice_company_address', '109, Vakkil New Street, Opposite Bus Stop, Simmakkal, Madurai, Tamil Nadu - 625001', 'invoice', 'Business address shown on invoices'),
 ('invoice_gst_number', '', 'invoice', 'Optional GST / registration number (leave blank if not applicable)'),
-('invoice_footer_message', 'Thank you for choosing S3PRZ – Research & Publications. We appreciate your purchase.', 'invoice', 'Thank-you message at the bottom of invoices'),
+('invoice_footer_message', 'Thank you for choosing S3PRZ â€“ Research & Publications. We appreciate your purchase.', 'invoice', 'Thank-you message at the bottom of invoices'),
 ('invoice_number_prefix', 'INV', 'invoice', 'Prefix for sequential invoice numbers'),
 ('invoice_tax_enabled', '0', 'invoice', 'Set to 1 to include a tax line on new invoices'),
 ('invoice_tax_name', 'GST', 'invoice', 'Tax label used when tax is enabled'),
@@ -762,7 +762,7 @@ INSERT INTO `projects` (
   2, 'Python / Pandas / Scikit-learn / XGBoost / SHAP / Streamlit / MySQL', 2024, 
   2199.00, 3499.00,
   'An analytical dashboard that predicts student academic outcomes from attendance, assessment and demographic features using ensemble machine learning, with interpretable insights and early-risk alerts.',
-  'Early identification of students at risk of academic failure enables timely intervention and improved retention rates. This project presents a data science pipeline that collects, cleans and analyses historical student records to build a predictive model of final-semester performance. Several supervised learning algorithms—linear regression, random forest, gradient boosting and XGBoost—are trained and compared using cross-validation and standard regression metrics (MAE, RMSE, R²). Feature engineering captures attendance percentage, internal assessment scores, study-hours estimates and prior-semester GPA. SHAP values provide model interpretability, allowing educators to understand which factors most influence performance. The result is deployed as an interactive Streamlit dashboard that generates risk scores, visualises trends and recommends targeted interventions.',
+  'Early identification of students at risk of academic failure enables timely intervention and improved retention rates. This project presents a data science pipeline that collects, cleans and analyses historical student records to build a predictive model of final-semester performance. Several supervised learning algorithmsâ€”linear regression, random forest, gradient boosting and XGBoostâ€”are trained and compared using cross-validation and standard regression metrics (MAE, RMSE, RÂ²). Feature engineering captures attendance percentage, internal assessment scores, study-hours estimates and prior-semester GPA. SHAP values provide model interpretability, allowing educators to understand which factors most influence performance. The result is deployed as an interactive Streamlit dashboard that generates risk scores, visualises trends and recommends targeted interventions.',
   'Educational institutions accumulate large volumes of student data, yet this information is rarely converted into actionable insight. Traditional monitoring relies on manually scanning marksheets after results are published, leaving little time for remedial action. Data science and machine learning enable a proactive approach by predicting performance before final examinations.',
   'Academic advisors currently lack an automated, objective method to flag students likely to underperform. Manual review is time-consuming, subjective and often too late. There is a need for a reliable predictive model that processes multidimensional student data and explains its reasoning in terms educators can trust.',
   'Institutions rely on spreadsheets and manual threshold rules (for example, flagging attendance below 75%). Such rules ignore interactions between variables and produce high false-alert rates. Simple average-based predictions fail to capture nonlinear relationships between study habits, prior performance and final outcomes.',

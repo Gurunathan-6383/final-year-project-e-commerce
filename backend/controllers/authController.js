@@ -3,8 +3,17 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const pool = require('../config/db');
 
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (secret) return secret;
+  if ((process.env.NODE_ENV || 'development') !== 'production') {
+    return 'dev-only-jwt-secret-change-me';
+  }
+  throw new Error('JWT_SECRET environment variable is required in production.');
+};
+
 const generateToken = (id, role = 'student') => {
-  return jwt.sign({ id, role }, process.env.JWT_SECRET || 's3_super_secret_jwt_key_2024_secure_key', {
+  return jwt.sign({ id, role }, getJwtSecret(), {
     expiresIn: process.env.JWT_EXPIRE || '7d'
   });
 };
@@ -49,7 +58,7 @@ exports.register = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Registration successful! Welcome to S3-PRZ Research & Publications.',
+      message: 'Registration successful! Welcome to Final Year Project Hub.',
       token,
       user: {
         id: result.insertId,

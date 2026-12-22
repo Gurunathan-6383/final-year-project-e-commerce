@@ -18,18 +18,18 @@ exports.getSettings = async (req, res) => {
 
     // Provide default fallback values if any key is missing
     const defaultSettings = {
-      company_name: 'S3-PRZ Research & Publications',
-      company_tagline: 'Research. Innovation. Publication.',
+      company_name: 'Final Year Project Hub',
+      company_tagline: 'Quality Projects. Real Learning. Trusted Support.',
       contact_phone: '97893-39435',
       contact_phone_alt: '+91 97893 39435',
       whatsapp_number: '919789339435',
-      contact_email: 'info@s3przresearch.com',
-      support_email: 'support@s3przresearch.com',
+      contact_email: process.env.CONTACT_EMAIL || 'support@example.com',
+      support_email: process.env.SUPPORT_EMAIL || 'support@example.com',
       office_address: '109, Vakkil New Street, Opposite Bus Stop, Simmakkal, Madurai, Tamil Nadu - 625001',
-      upi_id: '9789339435@upi',
-      upi_number: '97893-39435',
-      upi_payee_name: 'S3-PRZ',
-      hero_badge: 'Empowering 5000+ Engineering Graduates Across India',
+      upi_id: process.env.COMPANY_UPI_ID || '',
+      upi_number: process.env.COMPANY_UPI_PHONE || '',
+      upi_payee_name: process.env.COMPANY_PAYEE_NAME || 'Project Store',
+      hero_badge: 'Empowering Engineering Students with Ready-to-Use Projects',
       ...DEFAULT_ANNOUNCEMENT_SETTINGS,
     };
 
