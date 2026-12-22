@@ -9,7 +9,7 @@ const {
   attachDiscountsToProjects,
 } = require('../utils/discounts');
 
-const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
+const { UPLOAD_ROOT } = require('../config/uploads');
 
 // Resolve any stored file path to a real file inside the uploads directory.
 // Accepts "/uploads/...", "uploads/...", "code/..." and absolute uploads paths.

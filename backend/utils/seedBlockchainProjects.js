@@ -17,7 +17,8 @@ const fs = require('fs');
 const path = require('path');
 const pool = require('../config/db');
 
-const IMAGES_DIR = path.resolve(__dirname, '..', 'uploads', 'images');
+const { UPLOAD_ROOT } = require('../config/uploads');
+const IMAGES_DIR = path.join(UPLOAD_ROOT, 'images');
 
 const CATEGORY = {
   id: 16,
@@ -31,13 +32,23 @@ const CATEGORY = {
 const OLD_PROJECT_TITLE = 'Smart Home Automation with Speech Recognition and Multi-Sensor Safety Warning';
 
 const findCardImage = (key) => {
-  const match = fs.readdirSync(IMAGES_DIR).find(
-    (name) => name.startsWith(`card_image-block-${key}.`) && /\.(png|jpe?g|webp|gif|svg)$/i.test(name)
-  );
-  if (!match) {
-    throw new Error(`Missing generated card image for "${key}" in ${IMAGES_DIR}`);
+  try {
+    if (!fs.existsSync(IMAGES_DIR)) {
+      console.warn(`[seedBlockchainProjects] Images directory missing, skipping image for "${key}": ${IMAGES_DIR}`);
+      return null;
+    }
+    const match = fs.readdirSync(IMAGES_DIR).find(
+      (name) => name.startsWith(`card_image-block-${key}.`) && /\.(png|jpe?g|webp|gif|svg)$/i.test(name)
+    );
+    if (!match) {
+      console.warn(`[seedBlockchainProjects] Missing generated card image for "${key}" in ${IMAGES_DIR}; seeding without image.`);
+      return null;
+    }
+    return `/uploads/images/${match}`;
+  } catch (error) {
+    console.warn(`[seedBlockchainProjects] Could not resolve image for "${key}": ${error.message}`);
+    return null;
   }
-  return `/uploads/images/${match}`;
 };
 
 const projects = [

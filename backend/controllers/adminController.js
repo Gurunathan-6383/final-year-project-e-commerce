@@ -5,8 +5,7 @@ const path = require('path');
 const pool = require('../config/db');
 const { normalizeDomain, domainForProject } = require('../utils/domains');
 const { ensureInvoiceForOrder } = require('../utils/invoiceGenerator');
-
-const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
+const { UPLOAD_ROOT } = require('../config/uploads');
 
 const getUploadedFile = (files, field) => {
   if (!files) return null;

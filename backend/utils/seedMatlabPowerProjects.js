@@ -16,7 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const pool = require('../config/db');
 
-const IMAGES_DIR = path.resolve(__dirname, '..', 'uploads', 'images');
+const { UPLOAD_ROOT } = require('../config/uploads');
+const IMAGES_DIR = path.join(UPLOAD_ROOT, 'images');
 
 const FORBIDDEN_TITLES = [
   'Solar PV System with MPPT Optimization Using MATLAB Simulink',
@@ -28,7 +29,8 @@ const findCardImage = (key) => {
     (name) => name.startsWith(`card_image-matlab-${key}.`) && /\.(png|jpe?g|webp|gif|svg)$/i.test(name)
   );
   if (!match) {
-    throw new Error(`Missing generated card image for "${key}" in ${IMAGES_DIR}`);
+    console.warn(`[seed] Missing generated card image for "${key}" in ${IMAGES_DIR}; skipping image.`);
+    return null;
   }
   return `/uploads/images/${match}`;
 };

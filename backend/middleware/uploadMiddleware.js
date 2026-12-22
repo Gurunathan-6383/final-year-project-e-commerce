@@ -1,32 +1,25 @@
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
-
-// Ensure destination directories exist
-const ensureDir = (dirPath) => {
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true });
-  }
-};
+const { UPLOAD_ROOT, ensureDir, uploadPath } = require('../config/uploads');
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    let dest = path.join(__dirname, '../uploads/general');
+    let dest = uploadPath('general');
 
     if (file.fieldname === 'invoice_logo') {
       // Company logo used by generated invoice PDFs. Stored under a dedicated
       // public folder so the browser can display it in the settings preview.
-      dest = path.join(__dirname, '../uploads/invoices');
+      dest = uploadPath('invoices');
     } else if (['card_image', 'project_image', 'screenshots', 'gallery_image'].includes(file.fieldname)) {
-      dest = path.join(__dirname, '../uploads/images');
+      dest = uploadPath('images');
     } else if (file.fieldname === 'video_file') {
-      dest = path.join(__dirname, '../uploads/videos');
+      dest = uploadPath('videos');
     } else if (file.fieldname === 'screenshot' || req.baseUrl.includes('orders') || req.baseUrl.includes('payments')) {
-      dest = path.join(__dirname, '../uploads/screenshots');
+      dest = uploadPath('screenshots');
     } else if (file.fieldname === 'base_paper' || (file.mimetype === 'application/pdf' && req.baseUrl.includes('projects'))) {
-      dest = path.join(__dirname, '../uploads/papers');
+      dest = uploadPath('papers');
     } else if (['source_code', 'project_zip', 'source_files'].includes(file.fieldname)) {
-      dest = path.join(__dirname, '../uploads/code');
+      dest = uploadPath('code');
     }
 
     ensureDir(dest);

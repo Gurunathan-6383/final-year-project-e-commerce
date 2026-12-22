@@ -15,6 +15,7 @@ app.set('etag', false);
 
 const { runMigrations } = require('./utils/migrate');
 const { testConnection, dbConfig } = require('./config/db');
+const { UPLOAD_ROOT, ensureDir, syncBundledUploads } = require('./config/uploads');
 const PORT = process.env.PORT || 5000;
 
 // CORS: allow configured frontend origins plus local development.
@@ -61,6 +62,8 @@ app.use(express.urlencoded({ extended: true }));
 // packages live in uploads/code and support attachments live in uploads/support;
 // neither may be reachable directly. They are streamed only by authenticated
 // endpoints that re-check the student's identity and verified purchase.
+syncBundledUploads();
+
 app.use('/uploads', (req, res, next) => {
   const relative = path.posix.normalize(String(req.path || '').replace(/\\/g, '/').replace(/^\/+/, ''));
   const isPrivate = ['code', 'support'].some(
@@ -70,7 +73,7 @@ app.use('/uploads', (req, res, next) => {
     return res.status(404).json({ success: false, message: 'Not found.' });
   }
   return next();
-}, express.static(path.join(__dirname, 'uploads')));
+}, express.static(ensureDir(UPLOAD_ROOT)));
 
 // API Routes
 app.use('/api/auth', require('./routes/authRoutes'));

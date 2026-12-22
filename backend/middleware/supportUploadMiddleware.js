@@ -5,7 +5,8 @@ const fs = require('fs');
 // Support attachments are private conversation material. They never live in a
 // publicly served folder: every download goes through an authenticated API that
 // re-checks the conversation owner. This is the equivalent of uploads/code.
-const SUPPORT_DIR = path.join(__dirname, '../uploads/support');
+const { UPLOAD_ROOT } = require('../config/uploads');
+const SUPPORT_DIR = path.join(UPLOAD_ROOT, 'support');
 
 const MAX_SUPPORT_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 
