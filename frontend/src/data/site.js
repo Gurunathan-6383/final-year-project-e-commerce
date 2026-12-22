@@ -1,11 +1,11 @@
 export const BRAND = {
-  name: 'S3-PRZ Research & Publications',
-  shortName: 'S3-PRZ',
-  tagline: 'Research. Innovation. Publication.',
+  name: 'Final Year Project Hub',
+  shortName: 'Project Hub',
+  tagline: 'Quality Projects. Real Learning. Trusted Support.',
   description:
-    'A research and academic technology practice delivering verified IEEE engineering projects, publication support, software development and career-focused training.',
-  email: 'info@s3przresearch.com',
-  supportEmail: 'support@s3przresearch.com',
+    'A student-focused platform delivering verified engineering projects, source code, documentation, training, and academic support.',
+  email: 'support@finalyearprojecthub.com',
+  supportEmail: 'support@finalyearprojecthub.com',
   phone: '97893-39435',
   whatsapp: '919789339435',
   address: '109, Vakkil New Street, Opposite Bus Stop, Simmakkal, Madurai, Tamil Nadu - 625001',
